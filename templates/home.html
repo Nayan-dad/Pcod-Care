@@ -1,0 +1,768 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCOD Care 🌸 — Your Intelligent Wellness Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       BACKGROUND CANVAS
+  ═══════════════════════════════════════ -->
+  <div class="bg-world">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="orb orb-d"></div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="noise-layer"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+
+      <!-- LOGO -->
+      <a href="/" class="nav-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="14" r="7" stroke="url(#lg)" stroke-width="1.8" fill="none"/>
+            <path d="M18 21v10" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M13 28h10" stroke="url(#lg)" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18" cy="14" r="3" fill="url(#lg)" opacity="0.85"/>
+            <defs>
+              <linearGradient id="lg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff6fa5"/>
+                <stop offset="1" stop-color="#b388ff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span>PCOD Care<span class="logo-blossom">🌸</span></span>
+      </a>
+
+      <!-- CENTER NAV -->
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" class="nav-link active">Home</a></li>
+        <li><a href="/analysis/" class="nav-link">Analysis</a></li>
+        <li><a href="/tracker/" class="nav-link">Period Tracker</a></li>
+        <li><a href="/exercises/" class="nav-link">Exercises</a></li>
+        <li><a href="/consult/" class="nav-link">Consult Doctor</a></li>
+        <li><a href="/feedback/" class="nav-link">Feedback</a></li>
+      </ul>
+
+      <!-- RIGHT: PROFILE -->
+      <div class="nav-right">
+        {% if user.is_authenticated %}
+          <div class="profile-menu" id="profileMenu">
+            <button class="profile-trigger" id="profileTrigger" aria-expanded="false">
+              <div class="avatar-ring">
+                <div class="avatar-inner">{{ user.username|first|upper }}</div>
+                <div class="status-dot"></div>
+              </div>
+              <span class="username-pill">{{ user.username }}</span>
+              <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6l4 4 4-4"/>
+              </svg>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown">
+              <div class="dropdown-header">
+                <p class="drop-name">{{ user.username }}</p>
+                <p class="drop-sub">Wellness Member</p>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="/profile/" class="drop-item">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M3 17c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
+                My Profile
+              </a>
+              <a href="/tracker/" class="drop-item">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+                My Cycle
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="/logout/" class="drop-item drop-logout">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 3h4a1 1 0 011 1v12a1 1 0 01-1 1h-4M9 14l4-4-4-4M13 10H3"/></svg>
+                Logout
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <a href="/login/" class="nav-login-btn">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="10" cy="7" r="3"/><path d="M3 17c0-3.3 3.1-6 7-6s7 2.7 7 6"/>
+            </svg>
+            <span>Sign In</span>
+          </a>
+        {% endif %}
+
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 1: HERO
+  ═══════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <div class="hero-badge" data-aos="fade-down" data-aos-delay="100">
+        <div class="badge-pulse"></div>
+        AI-Powered Women's Health Platform
+      </div>
+
+      <h1 class="hero-heading" data-aos="fade-up" data-aos-delay="200">
+        Understand Your<br>
+        <em class="heading-gradient">Body Better</em>
+      </h1>
+
+      <p class="hero-sub" data-aos="fade-up" data-aos-delay="320">
+        Personalized PCOS care, hormone health insights, and smart cycle tracking —
+        all in one beautiful platform built for you.
+      </p>
+
+      <div class="hero-ctas" data-aos="fade-up" data-aos-delay="440">
+        <a href="/analysis/" class="cta-primary">
+          <span>Start Wellness Journey</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 10h12M11 5l5 5-5 5"/>
+          </svg>
+        </a>
+        <a href="#about" class="cta-secondary">
+          Learn About PCOS
+        </a>
+      </div>
+
+      <!-- FLOATING HEALTH CHIPS -->
+      <div class="hero-chips" data-aos="fade-up" data-aos-delay="560">
+        <div class="chip chip-1">🩺 PCOS Prediction</div>
+        <div class="chip chip-2">📊 Hormone Analytics</div>
+        <div class="chip chip-3">🌙 Cycle Tracking</div>
+        <div class="chip chip-4">💊 Smart Suggestions</div>
+      </div>
+    </div>
+
+    <!-- HERO VISUAL -->
+    <div class="hero-visual" data-aos="fade-left" data-aos-delay="300">
+      <div class="visual-ring ring-outer"></div>
+      <div class="visual-ring ring-mid"></div>
+      <div class="visual-core">
+        <div class="wellness-orb">
+          <div class="orb-face">
+            <!-- SVG Woman Silhouette -->
+            <svg viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg" class="woman-svg">
+              <!-- Body glow -->
+              <ellipse cx="100" cy="200" rx="50" ry="60" fill="url(#bodyGrad)" opacity="0.15"/>
+              <!-- Head -->
+              <circle cx="100" cy="60" r="38" fill="url(#skinGrad)" opacity="0.9"/>
+              <!-- Hair -->
+              <ellipse cx="100" cy="42" rx="38" ry="20" fill="url(#hairGrad)" opacity="0.95"/>
+              <ellipse cx="68" cy="68" rx="12" ry="28" fill="url(#hairGrad)" opacity="0.9"/>
+              <ellipse cx="132" cy="68" rx="12" ry="28" fill="url(#hairGrad)" opacity="0.9"/>
+              <!-- Neck -->
+              <rect x="91" y="95" width="18" height="20" rx="9" fill="url(#skinGrad)" opacity="0.85"/>
+              <!-- Body -->
+              <path d="M65 115 Q60 160 58 210 Q70 225 100 228 Q130 225 142 210 Q140 160 135 115 Q120 108 100 107 Q80 108 65 115Z" fill="url(#dressGrad)" opacity="0.88"/>
+              <!-- Arms -->
+              <path d="M68 118 Q42 140 38 168" stroke="url(#skinGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+              <path d="M132 118 Q158 140 162 168" stroke="url(#skinGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+              <!-- Face features -->
+              <circle cx="88" cy="62" r="4" fill="rgba(80,40,80,0.6)"/>
+              <circle cx="112" cy="62" r="4" fill="rgba(80,40,80,0.6)"/>
+              <path d="M91 76 Q100 83 109 76" stroke="rgba(180,80,120,0.8)" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- Sparkles -->
+              <g opacity="0.9">
+                <path d="M32 40 L34 35 L36 40 L34 45Z" fill="#ff6fa5"/>
+                <path d="M168 80 L170 75 L172 80 L170 85Z" fill="#b388ff"/>
+                <path d="M20 140 L22 135 L24 140 L22 145Z" fill="#ffc1a6"/>
+                <path d="M180 160 L182 155 L184 160 L182 165Z" fill="#ff6fa5"/>
+              </g>
+              <!-- Medical cross -->
+              <g transform="translate(148, 100)">
+                <rect x="8" y="2" width="8" height="22" rx="4" fill="url(#crossGrad)" opacity="0.9"/>
+                <rect x="2" y="8" width="22" height="8" rx="4" fill="url(#crossGrad)" opacity="0.9"/>
+              </g>
+              <!-- Heart rate line -->
+              <polyline points="30,220 50,220 60,200 70,240 80,210 90,220 110,220 120,195 130,235 140,220 160,220 170,220" stroke="url(#heartGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+              <defs>
+                <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#f4c2a1"/><stop offset="1" stop-color="#e8a882"/>
+                </linearGradient>
+                <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#5c1a6e"/><stop offset="1" stop-color="#2d0a40"/>
+                </linearGradient>
+                <linearGradient id="dressGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#ff6fa5" stop-opacity="0.8"/><stop offset="1" stop-color="#b388ff" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#ff6fa5"/><stop offset="1" stop-color="#b388ff"/>
+                </linearGradient>
+                <linearGradient id="crossGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#ff6fa5"/><stop offset="1" stop-color="#b388ff"/>
+                </linearGradient>
+                <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop stop-color="#ff6fa5"/><stop offset="1" stop-color="#b388ff"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING METRIC CARDS -->
+      <div class="metric-card mc-1">
+        <div class="mc-icon">💗</div>
+        <div class="mc-info">
+          <span class="mc-val">98%</span>
+          <span class="mc-label">Accuracy</span>
+        </div>
+      </div>
+      <div class="metric-card mc-2">
+        <div class="mc-icon">🌡️</div>
+        <div class="mc-info">
+          <span class="mc-val">Cycle Day 14</span>
+          <span class="mc-label">Ovulation Peak</span>
+        </div>
+      </div>
+      <div class="metric-card mc-3">
+        <div class="mc-icon">🧬</div>
+        <div class="mc-info">
+          <span class="mc-val">Hormones</span>
+          <span class="mc-label">Balanced ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCROLL INDICATOR -->
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 2: STATS BAR
+  ═══════════════════════════════════════ -->
+  <section class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="0">
+        <span class="stat-num" data-count="50000">0</span><span class="stat-suffix">+</span>
+        <p>Women Helped</p>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="80">
+        <span class="stat-num" data-count="98">0</span><span class="stat-suffix">%</span>
+        <p>Prediction Accuracy</p>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="160">
+        <span class="stat-num" data-count="200">0</span><span class="stat-suffix">+</span>
+        <p>Expert Doctors</p>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="240">
+        <span class="stat-num" data-count="4">0</span><span class="stat-suffix">★</span>
+        <p>User Rating</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 3: FEATURES
+  ═══════════════════════════════════════ -->
+  <section class="features" id="features">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">Core Features</div>
+      <h2 class="section-title">Everything Your Wellness<br><em>Journey Needs</em></h2>
+      <p class="section-sub">Four powerful tools designed by healthcare experts and built for modern women.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <!-- CARD 1: Analysis -->
+      <div class="feature-card fc-analysis" data-aos="fade-up" data-aos-delay="0">
+        <div class="fc-glow"></div>
+        <div class="fc-icon-wrap">
+          <div class="fc-icon">🧬</div>
+        </div>
+        <div class="fc-badge">AI-Powered</div>
+        <h3>Health Analysis</h3>
+        <p>Enter your vitals and symptoms to get personalized PCOS predictions and wellness recommendations.</p>
+        <ul class="fc-features">
+          <li>Weight &amp; height analysis</li>
+          <li>Symptom-based PCOS detection</li>
+          <li>Hormonal health score</li>
+          <li>Custom wellness plan</li>
+        </ul>
+        <a href="/analysis/" class="fc-btn">
+          Analyze Now <span>→</span>
+        </a>
+        <div class="fc-decoration">
+          <div class="fc-circle c1"></div>
+          <div class="fc-circle c2"></div>
+        </div>
+      </div>
+
+      <!-- CARD 2: Period Tracker -->
+      <div class="feature-card fc-tracker" data-aos="fade-up" data-aos-delay="100">
+        <div class="fc-glow"></div>
+        <div class="fc-icon-wrap">
+          <div class="fc-icon">🌙</div>
+        </div>
+        <div class="fc-badge">Smart Tracking</div>
+        <h3>Period Tracker</h3>
+        <p>Predict your next cycle, track mood patterns, and receive timely reminders — all in one place.</p>
+        <ul class="fc-features">
+          <li>Next period prediction</li>
+          <li>Mood &amp; symptom tracking</li>
+          <li>Fertile window detection</li>
+          <li>Custom reminders</li>
+        </ul>
+        <a href="/tracker/" class="fc-btn">
+          Track Cycle <span>→</span>
+        </a>
+        <div class="fc-decoration">
+          <div class="fc-circle c1"></div>
+          <div class="fc-circle c2"></div>
+        </div>
+      </div>
+
+      <!-- CARD 3: Exercises -->
+      <div class="feature-card fc-exercise" data-aos="fade-up" data-aos-delay="200">
+        <div class="fc-glow"></div>
+        <div class="fc-icon-wrap">
+          <div class="fc-icon">🧘</div>
+        </div>
+        <div class="fc-badge">Guided Movement</div>
+        <h3>Exercises</h3>
+        <p>Yoga, stretches, and PCOS-specific workouts with animated previews curated by physiotherapists.</p>
+        <ul class="fc-features">
+          <li>PCOS-friendly yoga flows</li>
+          <li>Hormone-balancing stretches</li>
+          <li>Animated exercise guides</li>
+          <li>Weekly workout plans</li>
+        </ul>
+        <a href="/exercises/" class="fc-btn">
+          Start Moving <span>→</span>
+        </a>
+        <div class="fc-decoration">
+          <div class="fc-circle c1"></div>
+          <div class="fc-circle c2"></div>
+        </div>
+      </div>
+
+      <!-- CARD 4: Doctor -->
+      <div class="feature-card fc-doctor" data-aos="fade-up" data-aos-delay="300">
+        <div class="fc-glow"></div>
+        <div class="fc-icon-wrap">
+          <div class="fc-icon">🩺</div>
+        </div>
+        <div class="fc-badge">Real Doctors</div>
+        <h3>Consult Doctor</h3>
+        <p>Connect with verified gynecologists and endocrinologists for consultations, prescriptions, and care.</p>
+        <ul class="fc-features">
+          <li>Video &amp; chat consultation</li>
+          <li>Digital prescriptions</li>
+          <li>Appointment scheduling</li>
+          <li>Follow-up reminders</li>
+        </ul>
+        <a href="/consult/" class="fc-btn">
+          Book Now <span>→</span>
+        </a>
+        <div class="fc-decoration">
+          <div class="fc-circle c1"></div>
+          <div class="fc-circle c2"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 4: HOW IT WORKS
+  ═══════════════════════════════════════ -->
+  <section class="how-it-works" id="about">
+    <div class="hiw-left" data-aos="fade-right">
+      <div class="section-tag">How It Works</div>
+      <h2 class="section-title">Your Health Journey<br><em>in 3 Steps</em></h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-info">
+            <h4>Create Your Profile</h4>
+            <p>Tell us about your health history, symptoms, and wellness goals in minutes.</p>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-info">
+            <h4>Get AI Analysis</h4>
+            <p>Our intelligent engine analyzes your data and predicts PCOS risk with 98% accuracy.</p>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-info">
+            <h4>Follow Your Plan</h4>
+            <p>Receive a personalized wellness plan — diet, exercise, and doctor consultations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hiw-right" data-aos="fade-left" data-aos-delay="100">
+      <div class="dashboard-mockup">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span>
+          </div>
+          <span class="mockup-title">PCOD Care Dashboard</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mock-widget mw-cycle">
+            <p class="mw-label">Current Cycle</p>
+            <div class="cycle-bar">
+              <div class="cycle-fill" style="width:58%"></div>
+            </div>
+            <p class="mw-sub">Day 16 of 28 · Luteal Phase</p>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-stat">
+              <span class="ms-val">72</span>
+              <span class="ms-key">BPM</span>
+            </div>
+            <div class="mock-stat ms-pink">
+              <span class="ms-val">37°</span>
+              <span class="ms-key">Temp</span>
+            </div>
+            <div class="mock-stat ms-lav">
+              <span class="ms-val">Low</span>
+              <span class="ms-key">Stress</span>
+            </div>
+          </div>
+          <div class="mock-widget mw-chart">
+            <p class="mw-label">Hormone Trend</p>
+            <div class="chart-bars">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:65%"></div>
+              <div class="bar" style="height:80%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:90%"></div>
+              <div class="bar" style="height:70%"></div>
+              <div class="bar" style="height:60%"></div>
+            </div>
+          </div>
+          <div class="mock-widget mw-tip">
+            <div class="tip-icon">💡</div>
+            <p>Today is optimal for strength training — your energy levels are peak.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 5: TESTIMONIALS
+  ═══════════════════════════════════════ -->
+  <section class="testimonials" id="testimonials">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">Community Love</div>
+      <h2 class="section-title">Real Stories,<br><em>Real Healing</em></h2>
+    </div>
+
+    <div class="testimonial-track-wrap">
+      <div class="testimonial-track" id="testimonialTrack">
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar">P</div>
+            <div class="tcard-meta">
+              <strong>Priya Sharma</strong>
+              <span>Mumbai, India</span>
+            </div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"PCOD Care changed how I understand my body. The cycle tracking is incredibly accurate and the PCOS analysis gave me clarity I never had before."</p>
+          <div class="tcard-tag">PCOS Analysis</div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#b388ff,#7c4dff)">A</div>
+            <div class="tcard-meta">
+              <strong>Anika Patel</strong>
+              <span>Bangalore, India</span>
+            </div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"The yoga exercises for PCOS have been life-changing. My periods are more regular and I feel so much more energetic. This app is a blessing."</p>
+          <div class="tcard-tag">Exercise Plan</div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#ffc1a6,#ff6fa5)">R</div>
+            <div class="tcard-meta">
+              <strong>Ritika Menon</strong>
+              <span>Delhi, India</span>
+            </div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"The doctor consultation feature connected me with a specialist in minutes. Got a proper diagnosis and a treatment plan. Absolutely worth it!"</p>
+          <div class="tcard-tag">Doctor Consult</div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#80cbc4,#26a69a)">S</div>
+            <div class="tcard-meta">
+              <strong>Sneha Iyer</strong>
+              <span>Chennai, India</span>
+            </div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"Predicted my next period within a day. The mood tracker helped me understand my emotional patterns. This platform truly gets women's health."</p>
+          <div class="tcard-tag">Cycle Tracker</div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#f48fb1,#e91e63)">K</div>
+            <div class="tcard-meta">
+              <strong>Kavya Nair</strong>
+              <span>Pune, India</span>
+            </div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"I was lost dealing with PCOS for years. This platform gave me a clear path forward with AI insights and real doctor support. Highly recommend!"</p>
+          <div class="tcard-tag">Health Analysis</div>
+        </div>
+
+        <!-- DUPLICATE for infinite loop -->
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar">P</div>
+            <div class="tcard-meta"><strong>Priya Sharma</strong><span>Mumbai, India</span></div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"PCOD Care changed how I understand my body. The cycle tracking is incredibly accurate and the PCOS analysis gave me clarity I never had before."</p>
+          <div class="tcard-tag">PCOS Analysis</div>
+        </div>
+
+        <div class="tcard">
+          <div class="tcard-glow"></div>
+          <div class="tcard-top">
+            <div class="tcard-avatar" style="background:linear-gradient(135deg,#b388ff,#7c4dff)">A</div>
+            <div class="tcard-meta"><strong>Anika Patel</strong><span>Bangalore, India</span></div>
+            <div class="tcard-stars">★★★★★</div>
+          </div>
+          <p>"The yoga exercises for PCOS have been life-changing. My periods are more regular and I feel so much more energetic. This app is a blessing."</p>
+          <div class="tcard-tag">Exercise Plan</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 6: COMMUNITY / SUPPORT
+  ═══════════════════════════════════════ -->
+  <section class="community" id="community">
+    <div class="community-inner">
+      <div class="community-left" data-aos="fade-right">
+        <div class="section-tag">You Are Not Alone</div>
+        <h2 class="section-title">A Community That<br><em>Lifts You Up</em></h2>
+        <p class="section-sub">Join thousands of women on the same journey — sharing stories, strength, and healing.</p>
+
+        <div class="quote-card" data-aos="fade-up" data-aos-delay="150">
+          <div class="quote-mark">"</div>
+          <p>Your body is not a problem to be solved. It's a miracle to be understood.</p>
+          <span>— PCOD Care Community</span>
+        </div>
+
+        <div class="wellness-pillars">
+          <div class="pillar" data-aos="fade-up" data-aos-delay="0">
+            <div class="pillar-icon">🧠</div>
+            <div class="pillar-info">
+              <h4>Mental Wellness</h4>
+              <p>Guided meditations and stress-reduction techniques</p>
+            </div>
+          </div>
+          <div class="pillar" data-aos="fade-up" data-aos-delay="80">
+            <div class="pillar-icon">💪</div>
+            <div class="pillar-info">
+              <h4>Empowerment</h4>
+              <p>Real stories from women who reclaimed their health</p>
+            </div>
+          </div>
+          <div class="pillar" data-aos="fade-up" data-aos-delay="160">
+            <div class="pillar-icon">🤝</div>
+            <div class="pillar-info">
+              <h4>Support Network</h4>
+              <p>24/7 community moderated by healthcare professionals</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="community-right" data-aos="fade-left" data-aos-delay="100">
+        <div class="support-visual">
+          <div class="sv-ring"></div>
+          <div class="sv-center">
+            <div class="sv-emoji">🌸</div>
+            <p>50,000+ Women</p>
+            <span>in our community</span>
+          </div>
+          <!-- Orbiting avatars -->
+          <div class="orbit-avatar oa-1">💜</div>
+          <div class="orbit-avatar oa-2">🌺</div>
+          <div class="orbit-avatar oa-3">✨</div>
+          <div class="orbit-avatar oa-4">💕</div>
+          <div class="orbit-avatar oa-5">🌙</div>
+          <div class="orbit-avatar oa-6">🦋</div>
+        </div>
+
+        <div class="empowerment-cards">
+          <div class="emp-card" data-aos="zoom-in" data-aos-delay="200">
+            <span class="emp-icon">🌟</span>
+            <p>"Taking back control of my health felt impossible — until I found this community."</p>
+          </div>
+          <div class="emp-card" data-aos="zoom-in" data-aos-delay="300">
+            <span class="emp-icon">💖</span>
+            <p>"I finally don't feel alone in my PCOS journey. Every woman here understands."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 7: CTA BANNER
+  ═══════════════════════════════════════ -->
+  <section class="cta-banner" data-aos="zoom-in">
+    <div class="cta-banner-bg"></div>
+    <div class="cta-banner-content">
+      <h2>Ready to Begin Your<br><em>Wellness Journey?</em></h2>
+      <p>Join 50,000+ women who are taking charge of their hormonal health today.</p>
+      <div class="cta-banner-btns">
+        {% if user.is_authenticated %}
+          <a href="/analysis/" class="cta-primary">Go to Dashboard</a>
+        {% else %}
+          <a href="/login/" class="cta-primary">Get Started Free</a>
+          <a href="/consult/" class="cta-secondary">Talk to a Doctor</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-glow"></div>
+    <div class="footer-inner">
+
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:16px;">
+          <div class="logo-mark">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="7" stroke="url(#lgf)" stroke-width="1.8" fill="none"/>
+              <path d="M18 21v10" stroke="url(#lgf)" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M13 28h10" stroke="url(#lgf)" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="18" cy="14" r="3" fill="url(#lgf)" opacity="0.85"/>
+              <defs>
+                <linearGradient id="lgf" x1="0" y1="0" x2="36" y2="36">
+                  <stop stop-color="#ff6fa5"/><stop offset="1" stop-color="#b388ff"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span>PCOD Care🌸</span>
+        </div>
+        <p>An AI-powered women's wellness platform for PCOS management, cycle tracking, and holistic health support.</p>
+        <div class="social-links">
+          <a href="#" class="social-btn" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+            </svg>
+          </a>
+          <a href="#" class="social-btn" aria-label="Twitter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M23 3a10.9 10.9 0 01-3.14 1.53A4.48 4.48 0 0012 8v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/>
+            </svg>
+          </a>
+          <a href="#" class="social-btn" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/>
+              <polygon points="9.75,15.02 15.5,12 9.75,8.98 9.75,15.02" fill="currentColor"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-links-group">
+        <h5>Platform</h5>
+        <ul>
+          <li><a href="/analysis/">Health Analysis</a></li>
+          <li><a href="/tracker/">Period Tracker</a></li>
+          <li><a href="/exercises/">Exercises</a></li>
+          <li><a href="/consult/">Consult Doctor</a></li>
+          <li><a href="/feedback/">Feedback</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-group">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Our Team</a></li>
+          <li><a href="#">Research</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-group">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="mailto:care@pcodcare.in">care@pcodcare.in</a></li>
+          <li><a href="#">Help Center</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2025 PCOD Care. Built with 💗 for women's health. All rights reserved.</p>
+      <p class="footer-tagline">✦ Empowering women through intelligent healthcare ✦</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="{% static 'js/home.js' %}"></script>
+</body>
+</html>
